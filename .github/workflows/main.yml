@@ -11,10 +11,10 @@ jobs:
           java-version: '17'
       - name: Remove local.properties
         run: rm -f local.properties
-      - name: Fix C++ header paths
+      - name: Fix Windows folder and file case-sensitivity
         run: |
           cd app/src/main/cpp/multiplayer
-          find . -type f \( -name "*.h" -o -name "*.hpp" \) | while read f; do
+          find . -depth -mindepth 1 | while read f; do
             dir=$(dirname "$f")
             base=$(basename "$f")
             lower=$(echo "$base" | tr '[:upper:]' '[:lower:]')
@@ -22,8 +22,6 @@ jobs:
             [ ! -e "$dir/$lower" ] && ln -s "$base" "$dir/$lower" || true
             [ ! -e "$dir/$upper" ] && ln -s "$base" "$dir/$upper" || true
           done
-          REAL_VEC=$(find . -name "Vector.h" -o -name "vector.h" | head -n 1)
-          [ -n "$REAL_VEC" ] && cp "$REAL_VEC" "game/Vector.h" || true
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build Debug APK
