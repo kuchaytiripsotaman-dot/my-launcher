@@ -11,10 +11,10 @@ jobs:
           java-version: '17'
       - name: Remove local.properties
         run: rm -f local.properties
-      - name: Fix Windows folder and file case-sensitivity
+      - name: Fix Windows folder and header case-sensitivity
         run: |
           cd app/src/main/cpp/multiplayer
-          find . -depth -mindepth 1 | while read f; do
+          find . -depth -mindepth 1 \( -type d -o -name "*.h" -o -name "*.hpp" \) | while read f; do
             dir=$(dirname "$f")
             base=$(basename "$f")
             lower=$(echo "$base" | tr '[:upper:]' '[:lower:]')
