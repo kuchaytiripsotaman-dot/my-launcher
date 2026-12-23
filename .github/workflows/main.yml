@@ -11,7 +11,7 @@ jobs:
           java-version: '17'
       - name: Remove local.properties
         run: rm -f local.properties
-      - name: Fix Windows case-sensitivity and missing Vector.h
+      - name: Fix C++ header paths
         run: |
           cd app/src/main/cpp/multiplayer
           find . -type f \( -name "*.h" -o -name "*.hpp" \) | while read f; do
@@ -22,13 +22,13 @@ jobs:
             [ ! -e "$dir/$lower" ] && ln -s "$base" "$dir/$lower" || true
             [ ! -e "$dir/$upper" ] && ln -s "$base" "$dir/$upper" || true
           done
-          VEC=$(find . -iname "*vector*.h" | head -n 1)
-          [ -n "$VEC" ] && [ ! -e "game/Vector.h" ] && cp "$VEC" "game/Vector.h" || true
+          REAL_VEC=$(find . -name "Vector.h" -o -name "vector.h" | head -n 1)
+          [ -n "$REAL_VEC" ] && cp "$REAL_VEC" "game/Vector.h" || true
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build Debug APK
         run: |
-          ./gradlew assembleVer_russia_releaseDebug > build.log 2>&1 || (grep -i -E "error:|failed:|exception" build.log | tail -n 40 && exit 1)
+          ./gradlew assembleVer_russia_releaseDebug > build.log 2>&1 || (grep -i -E "error:|failed:|exception" build.log | tail -n 30 && exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
