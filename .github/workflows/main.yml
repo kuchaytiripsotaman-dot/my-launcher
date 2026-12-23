@@ -14,13 +14,13 @@ jobs:
       - name: Fix Windows case-sensitivity for C++ headers
         run: |
           cd app/src/main/cpp/multiplayer
-          find . -type f -name "*.h" -o -name "*.hpp" | while read f; do
+          find . -type f \( -name "*.h" -o -name "*.hpp" \) | while read f; do
             dir=$(dirname "$f")
             base=$(basename "$f")
             lower=$(echo "$base" | tr '[:upper:]' '[:lower:]')
             upper="$(tr '[:lower:]' '[:upper:]' <<< ${base:0:1})${base:1}"
-            [ ! -e "$dir/$lower" ] && ln -s "$base" "$dir/$lower"
-            [ ! -e "$dir/$upper" ] && ln -s "$base" "$dir/$upper"
+            [ ! -e "$dir/$lower" ] && ln -s "$base" "$dir/$lower" || true
+            [ ! -e "$dir/$upper" ] && ln -s "$base" "$dir/$upper" || true
           done
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
