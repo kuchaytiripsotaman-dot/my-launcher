@@ -25,7 +25,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build Debug APK
-        run: ./gradlew assembleVer_russia_releaseDebug
+        run: |
+          ./gradlew assembleVer_russia_releaseDebug > build.log 2>&1 || (grep -i -E "error:|failed:|exception" build.log | tail -n 40 && exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
